@@ -1,7 +1,15 @@
-.venv/
-__pycache__/
-.ipynb_checkpoints/
-*.csv
-*.xlsx
+# 排除原始与预处理数据（体积大且可复现）
+data/
 *.parquet
-.env
+*.csv
+
+# 排除 Python 虚拟环境与缓存
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# 排除编辑器配置
+.idea/
+.vscode/
+.ipynb_checkpoints/
