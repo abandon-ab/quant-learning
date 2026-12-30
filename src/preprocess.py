@@ -32,11 +32,11 @@ def fill_missing_by_industry(
     """
     ind_clean = industry.reindex(factor.columns).replace("", "Unknown").fillna("Unknown")
 
-    # 按行业分组计算每日中位数并广播回原形状（逐列分组，axis=1 在新版 pandas 已弃用，用转置替代）
+    # 按行业分组计算每日中位数并广播回原形状（逐列分组）
     ind_medians = factor.T.groupby(ind_clean).transform("median").T
     filled = factor.fillna(ind_medians)
 
-    # 兜底：同行业全缺失时，用当日全截面中位数填充
+    # 同行业全缺失时，用当日全截面中位数填充
     cross_median = filled.median(axis=1)
     filled = filled.T.fillna(cross_median).T
 
@@ -82,6 +82,7 @@ def neutralize_industry_size(
         # 仅保留当日实际有股票存在的行业列，防止全 0 列引起秩亏
         d_v = ind_dummies[valid]
         active_cols = d_v.sum(axis=0) > 0
+        # d_v[:, active_cols]：只保留有效行业列
         X = np.column_stack([cap_v, d_v[:, active_cols]])
 
         # 最小二乘求解 beta 并计算正交残差

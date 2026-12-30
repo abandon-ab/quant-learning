@@ -168,9 +168,9 @@ def download_industry_and_benchmark(start_date: str, end_date: str) -> None:
     if not bench_path.exists():
         ak_ok = False
         try:
-            # 请根据第 2 步 ak.interface_info("index_zh_daily_sina") 的输出核对参数和列名
+            # 根据第 2 步 ak.interface_info("index_zh_daily_sina") 的输出核对参数和列名
             b_df = ak.index_zh_daily_sina(symbol="sh000906")
-            if b_df is None or b_df.empty or not {"date", "open", "close"}.issubset(b_df.columns):
+            if b_df is None or b_df.empty or not {"date", "open", "close"}.issubset(b_df.columns):      # 最后一个条件表示是否同时包含 "date"、"open"、"close" 这三个必需的列名
                 raise ValueError(f"返回为空或缺少必要列，实际列为: {None if b_df is None else list(b_df.columns)}")
             b_df["date"] = pd.to_datetime(b_df["date"])
             for c in ["open", "close"]:
@@ -183,7 +183,7 @@ def download_industry_and_benchmark(start_date: str, end_date: str) -> None:
             if b_df.empty:
                 raise ValueError("筛选日期区间后数据为空")
             b_df["ret"] = b_df["close"].pct_change()
-            b_df[["open", "close", "ret"]].to_parquet(bench_path)
+            b_df[["open", "close", "ret"]].to_parquet(bench_path)       # 以 Parquet 格式保存到硬盘的 bench_path 路径
             print("基准指数 (sh000906 中证800) 已通过 AKShare 保存。")
             ak_ok = True
         except Exception as e:
@@ -312,7 +312,7 @@ def run_data_health_check(wide: dict[str, pd.DataFrame]) -> None:
 
     # 检查池内股票的关键字段缺失率
     for field in ["close", "turn", "float_mkt_cap", "ret"]:
-        pool_missing = wide[field].where(in_pool).isna().sum().sum() / in_pool.sum().sum()
+        pool_missing = (wide[field].isna() & in_pool).sum().sum() / in_pool.sum().sum()
         print(f"池内 {field:<14} 缺失率: {pool_missing:.2%}")
 
     # 检查极端异常收益率（绝对值 > 25%，用于排查复权跳空或新股首日残留）
